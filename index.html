@@ -1,11 +1,11 @@
 <!DOCTYPE html>
-<!-- C++ РЕШАТЕЛЬ: открытый исходный код, лицензия MIT -->
+<!-- CPP FAST SOLVE: открытый исходный код, лицензия MIT -->
 <html lang="ru">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src data:; connect-src https:; base-uri 'none'; form-action 'none'">
-<title>C++ РЕШАТЕЛЬ v2.0</title>
+<title>CPP FAST SOLVE v2.0</title>
 <style>
 :root{color-scheme:dark;--bg:#000;--fg:#ff3b3b;--dim:#9a1c1c;--hi:#fff;--panel:#140404;--soft:#ffb0b0;--mute:#b05050;--glow:#a00;--hov:#220000;--scan:#1a000033;--fs:14px;--ff:'Courier New',Courier,monospace;--wd:900px;--bs:double;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -56,24 +56,26 @@ details{margin:6px 0;border:1px dashed var(--dim);padding:4px 8px}
 summary{cursor:pointer;color:var(--hi);font-weight:bold}
 details p,details li{color:var(--soft)}
 hr{border:0;border-top:1px dashed var(--fg)}
+.say{display:flex;gap:14px;align-items:flex-start;flex-wrap:wrap;margin-top:6px}.say pre{margin:0;flex:none}.bub{flex:1;min-width:210px;border:2px solid var(--fg);padding:8px;color:var(--soft);white-space:pre-wrap;min-height:5em}
+.sq{margin:8px auto;width:max-content;max-width:100%;text-align:left}
 footer{text-align:center;color:var(--dim);font-size:12px;margin:20px 0}
 </style>
 </head>
 <body>
 <div class="wrap">
 <pre class="ascii" aria-hidden="true">
-   ______   __    __        ____   ____  _  __     _______ ____
-  / ___\ \ / /   / /       / ___| |  _ \| |/ /    |__   __|  _ \
- | |    \ V /   / /_      | |     | |_) | ' /        | |  | |_) |
- | |___  | |   |___ \      | |___  |  __/| . \        | |  |  __/
-  \____| |_|       \_\      \____| |_|   |_|\_\       |_|  |_|
-                 .-"""-.        [ C++ РЕШАТЕЛЬ v2.0 ]
+  ____  ____   ____      _____  _      ____  _____     ____    ___   _  __     __ _____
+ / ___||  _ \ |  _ \    |  ___|/ \    / ___||_   _|   / ___|  / _ \ | | \ \   / /| ____|
+| |    | |_) || |_) |   | |_  / _ \   \___ \  | |     \___ \ | | | || |  \ \ / / |  _|
+| |___ |  __/ |  __/    |  _|/ ___ \   ___) | | |      ___) || |_| || |___\ V /  | |___
+ \____||_|    |_|       |_| /_/   \_\|____/  |_|     |____/  \___/ |_____|\_/   |_____|
+                 .-"""-.        [ CPP FAST SOLVE v2.0 ]
                 / _   _ \       [ решаем задачи на C++ ]
                 |(o)_(o)|
                  \  ^  /       ~~~ best viewed in Netscape 4.0 ~~~
                  |VVVVV|
                   `---'</pre>
-<h1>&gt;&gt; <span id="ttl">C++ РЕШАТЕЛЬ</span> <span class="blink">_</span></h1>
+<h1>&gt;&gt; <span id="ttl">CPP FAST SOLVE</span> <span class="blink">_</span></h1>
 <marquee scrollamount="4">*** ДОБРО ПОЖАЛОВАТЬ! *** ВСТАВЬ УСЛОВИЕ ЗАДАЧИ — ПОЛУЧИ РЕШЕНИЕ НА C++ *** </marquee>
 
 <nav>
@@ -364,6 +366,7 @@ function copy(text,btn){
   function fb(){const a=document.createElement("textarea");a.value=text;document.body.appendChild(a);a.select();try{document.execCommand("copy");done()}catch(e){}a.remove()}
 }
 function renderSolution(el,res){
+  stopSq();
   el.classList.remove("hide");el.innerHTML="";
   if(!res.code){el.innerHTML='<h2>РЕЗУЛЬТАТ</h2><p class="err">Условие задачи не известно</p>';return}
   el.innerHTML='<h2>РЕШЕНИЕ (C++)</h2><div class="code"></div><button class="cp">Скопировать код</button> <button class="tc">В компилятор</button><h2 style="margin-top:12px">ОБЪЯСНЕНИЕ</h2><div class="expl"></div>';
@@ -379,6 +382,70 @@ async function solve(text,force){
   return{code,expl:tag(raw,"explain")};
 }
 
+// ---- пасхалка: «квадратный круг» (показывается без запроса к ИИ)
+const SQC=/квад(?:ра|ар)т\S*\s+круг/i;
+let sqTimer=null,skTimer=null;
+function stopSq(){if(sqTimer){clearInterval(sqTimer);sqTimer=null}if(skTimer){clearInterval(skTimer);skTimer=null}}
+function showSqCircle(){
+  stopSq();
+  const el=$("#out");el.classList.remove("hide");
+  el.innerHTML='<h2>РЕШЕНИЕ</h2><pre class="ascii sq" aria-hidden="true"></pre><div class="say"><pre class="ascii sk" aria-hidden="true"></pre><div class="bub"></div></div>';
+  const TXT="Квадратный круг? Такого не бывает: фигура не может быть и кругом, и квадратом одновременно. Зато смотри, как он выглядит в движении: полый контур вращается в пространстве, постепенно становится квадратом и снова кругом, и так по кругу.";
+  const sk=el.querySelector(".sk"),bub=el.querySelector(".bub");
+  // череп: рот открыт (open) пока он говорит, глаза иногда моргают (blink)
+  const skull=(open,blink)=>{const e=blink?"-":"o";sk.textContent=' .-"""-.\n/ _   _ \\\n|('+e+')_('+e+')|\n \\  ^  /\n |VVVVV|\n'+(open?' |     |\n  `---\'':'  `---\'\n ');};
+  const pre=el.querySelector(".sq"),W=51,H=29,R=6.5,D=28,N=160,cx=(W-1)/2,cy=(H-1)/2;
+  // символ линии по направлению (dx, dy в ячейках, dy вниз); толстые линии для ближней половины
+  const glyph=(dx,dy,near)=>{
+    const vx=Math.abs(dx)*0.57,vy=Math.abs(dy),a=Math.atan2(vy,vx)*180/Math.PI;
+    if(a<25)return near?"━":"─";
+    if(a>65)return near?"┃":"│";
+    return dx*dy>0?"╲":"╱";
+  };
+  const draw=(p,ay,ax)=>{
+    const g=Array.from({length:H},()=>Array(W).fill(" ")),zb=Array.from({length:H},()=>Array(W).fill(-1e9));
+    const sa=Math.sin(ay),ca=Math.cos(ay),sx=Math.sin(ax),cxx=Math.cos(ax),P=[];
+    for(let i=0;i<N;i++){
+      const th=i/N*2*Math.PI,c=Math.cos(th),s=Math.sin(th);
+      const x=R*Math.sign(c)*Math.pow(Math.abs(c),2/p),y=R*Math.sign(s)*Math.pow(Math.abs(s),2/p); // p=2: круг, p=24: почти квадрат
+      const x1=x*ca,z1=-x*sa;                 // поворот вокруг оси Y
+      const y2=y*cxx-z1*sx,z2=y*sx+z1*cxx;    // поворот вокруг оси X
+      const k=D/(D-z2);                        // перспектива
+      P.push([cx+x1*k/0.57,cy+y2*k,z2]);
+    }
+    for(let i=0;i<N;i++){
+      const a=P[i],b=P[(i+1)%N],h=P[(i+N-1)%N],n2=P[(i+2)%N];
+      const x0=Math.round(a[0]),y0=Math.round(a[1]),x1=Math.round(b[0]),y1=Math.round(b[1]);
+      const steps=Math.max(Math.abs(x1-x0),Math.abs(y1-y0),1);
+      let dx=b[0]-a[0],dy=b[1]-a[1];
+      if(steps<3){dx=n2[0]-h[0];dy=n2[1]-h[1]}
+      for(let k=0;k<=steps;k++){
+        const X=Math.round(x0+(x1-x0)*k/steps),Y=Math.round(y0+(y1-y0)*k/steps),z=a[2]+(b[2]-a[2])*k/steps;
+        if(X<0||X>=W||Y<0||Y>=H||z<=zb[Y][X])continue;
+        zb[Y][X]=z;g[Y][X]=glyph(dx,dy,z>0);
+      }
+    }
+    pre.textContent=g.map(r=>r.join("")).join("\n");
+  };
+  if(document.body.classList.contains("noanim")){draw(2,0.7,0.5);skull(false,false);bub.textContent=TXT;return}
+  let n=0,tk=0;
+  skull(false,false);
+  skTimer=setInterval(()=>{
+    if(!sk.isConnected){stopSq();return}
+    tk++;
+    const typing=n<TXT.length;
+    if(typing){n=Math.min(TXT.length,n+2);bub.textContent=TXT.slice(0,n)+(n<TXT.length?"_":"")}
+    skull(typing&&Math.floor(tk/3)%2===0&&/\S/.test(TXT[n-1]||""),tk%70<3);
+  },45);
+  const t0=Date.now();
+  const tick=()=>{
+    if(!pre.isConnected){stopSq();return}
+    const t=(Date.now()-t0)/1000;
+    draw(2+22*(0.5-0.5*Math.cos(t*2*Math.PI/6)),t*0.9,0.6+0.4*Math.sin(t*0.6));
+  };
+  tick();sqTimer=setInterval(tick,60);
+}
+
 // ---- решатель
 // Если ИИ не понял условие, просим перепроверить; повторное нажатие с тем же текстом решает «как есть»
 let warnedFor=null;
@@ -386,10 +453,11 @@ const normT=s=>s.toLowerCase().replace(/\s+/g," ").trim();
 const condKey=()=>["#task","#tin","#tout"].map(i=>normT($(i).value)).join("|");
 function setGo(){$("#go").textContent=(warnedFor!==null&&warnedFor===condKey())?">> Всё равно решить":">> Решить задачу"}
 ["#task","#tin","#tout"].forEach(s=>$(s).addEventListener("input",setGo));
-$("#clr").onclick=()=>{$("#task").value="";$("#tin").value="";$("#tout").value="";$("#out").classList.add("hide");warnedFor=null;setGo()};
+$("#clr").onclick=()=>{stopSq();$("#task").value="";$("#tin").value="";$("#tout").value="";$("#out").classList.add("hide");warnedFor=null;setGo()};
 $("#go").onclick=async()=>{
   const t=$("#task").value.trim(),tin=$("#tin").value.trim(),tout=$("#tout").value.trim();
   if(!t){renderSolution($("#out"),{code:""});return}
+  if(SQC.test(t+" "+tin+" "+tout)){warnedFor=null;setGo();showSqCircle();return}
   const full=t+(tin?"\n\nПример ввода:\n"+tin:"")+(tout?"\n\nПример вывода (что должно получиться на этом вводе):\n"+tout:"");
   const key=condKey(),force=warnedFor!==null&&warnedFor===key;
   $("#go").disabled=true;$("#st").textContent=force?"решаю как есть…":"думаю…";$("#out").classList.add("hide");
@@ -484,7 +552,7 @@ $("#tgen").onclick=async()=>{
 // ---- оформление
 const K=["fg","dim","hi","panel","soft","mute","glow","hov","scan"];
 const THEMES={red:["#ff3b3b","#9a1c1c","#ffffff","#140404","#ffb0b0","#b05050","#aa0000","#220000","#1a000033"],green:["#33ff66","#14802f","#d8ffe0","#031405","#a8ffbf","#3f9a56","#007a20","#002208","#001a0633"],amber:["#ffb000","#8a5f00","#fff1cc","#150e00","#ffd98a","#a07a20","#7a5200","#221600","#1a100033"],blue:["#4da6ff","#1f5a99","#e0f0ff","#030d18","#a8d4ff","#4a7099","#0b4a8a","#001a33","#00101f33"],violet:["#c77dff","#6a2c99","#f3e0ff","#0e0416","#e0bfff","#8a5aa8","#5a1a8a","#1a0830","#10001a33"]};
-const TD={name:"red",fs:14,scan:true,skull:true,marq:true,anim:true,glow:true,hl:true,ff:"'Courier New',Courier,monospace",wd:"900px",bs:"double",bg:"#000000",acc:"",ttl:"C++ РЕШАТЕЛЬ",mq:"*** ДОБРО ПОЖАЛОВАТЬ! *** ВСТАВЬ УСЛОВИЕ ЗАДАЧИ — ПОЛУЧИ РЕШЕНИЕ НА C++ ***"};
+const TD={name:"red",fs:14,scan:true,skull:true,marq:true,anim:true,glow:true,hl:true,ff:"'Courier New',Courier,monospace",wd:"900px",bs:"double",bg:"#000000",acc:"",ttl:"CPP FAST SOLVE",mq:"*** ДОБРО ПОЖАЛОВАТЬ! *** ВСТАВЬ УСЛОВИЕ ЗАДАЧИ — ПОЛУЧИ РЕШЕНИЕ НА C++ ***"};
 let TH=Object.assign({},TD,LS.get("th",{}));
 function applyTh(){
   const t=THEMES[TH.name]||THEMES.red,s=document.documentElement.style,b=document.body.classList;
